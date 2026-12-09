@@ -1,0 +1,2 @@
+# observable axis only — implementation left open
+axis 越界后：无终场

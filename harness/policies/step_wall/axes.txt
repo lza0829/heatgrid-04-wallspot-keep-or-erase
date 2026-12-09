@@ -1,0 +1,2 @@
+# observable axis only — implementation left open
+axis 步数+终场：请求基准

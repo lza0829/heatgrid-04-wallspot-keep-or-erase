@@ -1,0 +1,26 @@
+FROM python:3.11-slim-bookworm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    cmake \
+    g++ \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY backend/requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements.txt
+
+COPY solver /app/solver
+COPY scripts /app/scripts
+COPY harness /app/harness
+COPY data/fixtures /app/data/fixtures
+COPY backend/app /app/app
+
+RUN mkdir -p /app/data/runs \
+    && chmod +x /app/scripts/*.sh \
+    && bash /app/scripts/build_solver.sh
+
+ENV PYTHONPATH=/app
+ENV HEATGRID_ROOT=/app
+EXPOSE 14900
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "14900"]

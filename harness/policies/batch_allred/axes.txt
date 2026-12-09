@@ -1,0 +1,2 @@
+# observable axis only — implementation left open
+axis 有效集合：空

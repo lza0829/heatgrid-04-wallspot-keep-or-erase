@@ -1,0 +1,255 @@
+:root {
+  --ash: #ebe4d8;
+  --paper: #f7f1e6;
+  --ink: #2a241c;
+  --muted: #6d6356;
+  --clay: #b85a2f;
+  --clay-deep: #8f3f1f;
+  --moss: #3d6b4f;
+  --line: #d4c7b4;
+  --warn: #9c3b3b;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Manrope", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background:
+    linear-gradient(90deg, rgba(184, 90, 47, 0.05) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(rgba(184, 90, 47, 0.05) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(180deg, #f3ebe0 0%, var(--ash) 55%, #e4d8c6 100%);
+}
+
+.bench {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.mast {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.25rem 1.75rem 0.9rem;
+  border-bottom: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+.mast-brand {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--clay-deep);
+}
+
+.mast-note {
+  margin: 0.35rem 0 0;
+  max-width: 28rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.mast-meta {
+  text-align: right;
+  font-size: 0.78rem;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.85rem 1.75rem;
+  background: rgba(247, 241, 230, 0.92);
+  border-bottom: 1px solid var(--line);
+}
+
+.steps a {
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 0.42rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+}
+
+.steps a:hover {
+  border-color: var(--line);
+  background: #fff8ee;
+}
+
+.steps a.active {
+  background: var(--clay);
+  border-color: var(--clay);
+  color: #fff8f2;
+}
+
+.workspace {
+  flex: 1;
+  padding: 1.35rem 1.75rem 2.4rem;
+}
+
+.sheet {
+  max-width: 880px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 6px solid var(--clay);
+  box-shadow: 8px 10px 0 rgba(42, 36, 28, 0.08);
+  padding: 1.15rem 1.35rem 1.5rem;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.65rem;
+}
+
+.sheet-head h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 600;
+}
+
+.verdict {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.verdict.pass {
+  color: var(--moss);
+}
+
+.verdict.fail {
+  color: var(--warn);
+}
+
+.lead {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.fault {
+  margin: 0 0 0.85rem;
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.facts {
+  margin: 0 0 1.1rem;
+  padding: 0;
+  list-style: none;
+  border-top: 1px dashed var(--line);
+}
+
+.facts li {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr;
+  gap: 0.55rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px dashed var(--line);
+  line-height: 1.45;
+}
+
+.facts .idx {
+  font-family: var(--font-display);
+  color: var(--clay);
+  font-weight: 700;
+}
+
+.memo {
+  margin: 0 0 1.1rem;
+  padding: 0.75rem 0.9rem;
+  background: #efe3d2;
+  border-left: 4px solid var(--moss);
+  line-height: 1.5;
+}
+
+.grid-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  margin-bottom: 1rem;
+}
+
+.grid-table th,
+.grid-table td {
+  text-align: left;
+  padding: 0.48rem 0.4rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.grid-table th {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--clay-deep);
+}
+
+.actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+button {
+  font-family: var(--font-body);
+  font-weight: 700;
+  border: 2px solid var(--ink);
+  background: var(--clay);
+  color: #fff8f2;
+  padding: 0.55rem 1.05rem;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+button:hover:not(:disabled) {
+  background: var(--clay-deep);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+  box-shadow: none;
+}
+
+button.ghost {
+  background: transparent;
+  color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .mast {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .mast-meta {
+    text-align: left;
+  }
+  .sheet-head {
+    flex-direction: column;
+  }
+}

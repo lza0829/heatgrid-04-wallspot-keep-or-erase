@@ -1,0 +1,7 @@
+nx 20
+ny 20
+dx 1.0
+dy 1.0
+alpha 0.22
+dt 0.1
+steps 25

@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/build
+**/data/runs/**
+.git
+**/.git
+*.md
+frontend/node_modules
+frontend/dist
+

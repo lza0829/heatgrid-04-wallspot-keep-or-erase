@@ -1,0 +1,2 @@
+# observable axis only — implementation left open
+axis 热点帽

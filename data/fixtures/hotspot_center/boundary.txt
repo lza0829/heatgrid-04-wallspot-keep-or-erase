@@ -1,0 +1,4 @@
+west fixed 1.0
+east fixed 0.0
+south insulate 0.0
+north insulate 0.0
