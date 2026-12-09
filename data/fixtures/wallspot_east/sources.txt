@@ -1,1 +1,2 @@
 # i j power name
+15 8 0.3 东壁热斑

@@ -10,6 +10,7 @@ add_library(heatgrid_core
   src/source_term.cpp
   src/stepper.cpp
   src/error_metric.cpp
+  src/wallspot_authority.cpp
   src/mid_event.cpp
   src/grid_resize.cpp
   src/batch_gate.cpp

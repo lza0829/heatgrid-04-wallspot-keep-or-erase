@@ -18,6 +18,7 @@ const STEPS = [
   ["/cap", "帽内校核"],
   ["/walls", "边壁设定"],
   ["/spots", "热斑清单"],
+  ["/wallspot", "壁格听边"],
   ["/sanitize", "访存巡检"],
   ["/pass", "通关并表"],
   ["/howto", "使用须知"],
@@ -141,6 +142,20 @@ function SpotsPage() {
   return <Sheet title="热斑清单" data={data} err={err} busy={busy} onReload={load} />;
 }
 
+function WallspotPage() {
+  const { data, err, busy, load } = usePage("/api/wallspot", "POST");
+  return (
+    <Sheet
+      title="壁格听边"
+      data={data}
+      err={err}
+      busy={busy}
+      onRun={load}
+      runLabel="拨档核验（四边整份对调）"
+    />
+  );
+}
+
 function SanitizePage() {
   const { data, err, busy, load } = usePage("/api/memory", "POST");
   return (
@@ -202,6 +217,7 @@ export default function App() {
           <Route path="/cap" element={<CapPage />} />
           <Route path="/walls" element={<WallsPage />} />
           <Route path="/spots" element={<SpotsPage />} />
+          <Route path="/wallspot" element={<WallspotPage />} />
           <Route path="/sanitize" element={<SanitizePage />} />
           <Route path="/pass" element={<PassPage />} />
           <Route path="/howto" element={<HowtoPage />} />

@@ -193,31 +193,61 @@ def boundary_view() -> dict[str, Any]:
             edge_cn = {"west": "西", "east": "东", "south": "南", "north": "北"}.get(edge, edge)
             mode_cn = {"fixed": "定值", "insulate": "绝热"}.get(mode, mode)
             rows.append([edge_cn, mode_cn, val])
+
+    # 壁上热斑听边：同一句话给四边，换边时整份对调，页与并表不得改口。
+    try:
+        from harness import wallspot as ws
+    except ImportError:
+        from . import wallspot as ws  # type: ignore
+
+    kind, src = ws.detect_authority(FIX)
+    arm_cn = ws.MODE_CN[kind]
+    arm_txt = f"壁上热斑听边 {ws.MODE_SLUG[kind]}（{arm_cn}）"
+    wraise = ("壁上热斑抬温可见，壁格高于同条件定温读数" if kind == ws.WALL_KEEP
+              else "壁上热斑被钉回边壁定温，截面视作无抬温")
     return {
         "title": "边壁设定",
-        "summary": "四边壁条件已装载",
-        "lines": [f"{a}边 · {b} · {c}" for a, b, c in rows],
+        "summary": f"四边壁条件已装载；{arm_txt}",
+        "lines": [f"{a}边 · {b} · {c}" for a, b, c in rows] + [arm_txt, wraise],
         "ok": len(rows) >= 4,
         "table": {"headers": ["边", "方式", "值"], "rows": rows},
+        "wall_raise": bool(kind == ws.WALL_KEEP),
+        "wall_arm": ws.MODE_SLUG[kind],
     }
 
 
 def sources_view() -> dict[str, Any]:
+    try:
+        from harness import wallspot as ws
+    except ImportError:
+        from . import wallspot as ws  # type: ignore
+
+    kind, _src = ws.detect_authority(FIX)
+    spec = ws.load_spec(FIX)
+    nx, ny = int(spec["nx"]), int(spec["ny"])
     rows = []
-    for ln in _read_text(FIX / "sources.txt").splitlines():
-        ln = ln.strip()
-        if not ln or ln.startswith("#"):
-            continue
-        parts = ln.split(None, 3)
-        if len(parts) >= 3:
-            name = parts[3] if len(parts) > 3 else "热源"
-            rows.append([parts[0], parts[1], parts[2], name])
+    wall_rows = []
+    for i, j, power, name in ws.load_sources(FIX):
+        wall = ws.is_wall_cell(i, j, nx, ny)
+        valid = (kind == ws.WALL_KEEP) if wall else True
+        rows.append([str(i), str(j), str(power), name,
+                     "壁格" if wall else "内点",
+                     "有效" if valid else "不计"])
+        if wall:
+            wall_rows.append(name)
+    eff = [r[3] for r in rows if r[5] == "有效"]
+    summary = (f"已登记 {len(rows)} 处热斑 · 听边 {ws.MODE_CN[kind]} · "
+               f"有效 {len(eff)} 处" if rows else "无显式热斑")
     return {
         "title": "热斑清单",
-        "summary": f"已登记 {len(rows)} 处热斑" if rows else "无显式热斑",
-        "lines": [f"({r[0]},{r[1]}) 功率 {r[2]} · {r[3]}" for r in rows] or ["本场次无点热斑"],
+        "summary": summary,
+        "lines": [f"({r[0]},{r[1]}) 功率 {r[2]} · {r[3]} · {r[4]} · {r[5]}"
+                  for r in rows] or ["本场次无点热斑"],
         "ok": True,
-        "table": {"headers": ["列", "行", "功率", "名称"], "rows": rows} if rows else None,
+        "table": {"headers": ["列", "行", "功率", "名称", "格型", "有效集合"],
+                  "rows": rows} if rows else None,
+        "effective_set": eff,
+        "wall_arm": ws.MODE_SLUG[kind],
     }
 
 
@@ -301,12 +331,38 @@ def batch_fields_view() -> dict[str, Any]:
     }
 
 
+def wallspot_view() -> dict[str, Any]:
+    """壁格听边核验：西/东/南/北四笔壁格读数与有效集合同听一边，两档整份对调。"""
+    try:
+        from harness import wallspot as ws
+    except ImportError:
+        from . import wallspot as ws  # type: ignore
+    try:
+        report = ws.run_checks()
+    except Exception as exc:  # 控制面不得因核验异常而崩
+        return {
+            "title": "壁格听边核验",
+            "summary": "壁格听边核验执行异常",
+            "lines": [f"{type(exc).__name__}: {exc}"],
+            "ok": False,
+        }
+    return {
+        "title": report.get("title") or "壁格听边核验",
+        "summary": report.get("summary") or "",
+        "lines": list(report.get("lines") or [])[-40:],
+        "table": report.get("table"),
+        "ok": bool(report.get("ok")),
+        "wall_arm": report.get("authority"),
+    }
+
+
 def suite_view() -> dict[str, Any]:
     grid = catalog_view()
     profile = run_solve()
     err = error_view()
     bc = boundary_view()
     src = sources_view()
+    wall = wallspot_view()
     mem = asan_view()
     checks = [
         ("场次装载", bool(grid.get("ok"))),
@@ -314,22 +370,39 @@ def suite_view() -> dict[str, Any]:
         ("帽内校核", bool(err.get("ok"))),
         ("边壁设定", bool(bc.get("ok"))),
         ("热斑清单", bool(src.get("ok"))),
+        ("壁格听边", bool(wall.get("ok"))),
         ("访存巡检", bool(mem.get("ok"))),
     ]
     ok = all(v for _, v in checks)
     lines = [f"{name} · {'过关' if v else '未过'}" for name, v in checks]
+    # 边壁页与壁格听边页必须给出同一抬温结论；不一致即并表不得通过。
+    consistent = bc.get("wall_arm") == wall.get("wall_arm") and wall.get("ok")
+    if not consistent:
+        ok = False
+    arm = wall.get("wall_arm") or bc.get("wall_arm") or "—"
+    raise_cn = "有抬温" if bc.get("wall_raise") else "无抬温"
+    report = (
+        f"壁格听边 {arm}：西/东/南/北四笔壁格读数与热斑有效集合同听一边，"
+        f"边壁页与并表一致给出「{raise_cn}」；误差压在帽内且访存巡检干净。"
+        if ok else
+        "截面壁格读数、热斑有效集合、边壁页与通关并表须同听一边，"
+        "帽内校核与访存巡检亦须过关，缺一则并表未齐。"
+    )
     return {
         "title": "通关并表",
-        "summary": "各步并表均过关" if ok else "并表未齐，尚有未过项",
-        "lines": lines,
+        "summary": (
+            f"各步并表均过关 · 壁格听边 {arm}（{raise_cn}）" if ok
+            else "并表未齐，尚有未过项"
+        ),
+        "lines": lines + [f"壁格抬温结论 · {raise_cn} · {arm}"],
         "ok": ok,
         "table": {
             "headers": ["步骤", "结果"],
             "rows": [[n, "过关" if v else "未过"] for n, v in checks],
         },
-        "report": "误差压在帽内且访存巡检干净，边壁与热斑页与并表一致。"
-        if ok
-        else "帽内校核、访存巡检、边壁与热斑须同时过关，缺一则并表未齐。",
+        "report": report,
+        "wall_arm": arm,
+        "wall_raise": bc.get("wall_raise"),
     }
 
 
@@ -342,6 +415,7 @@ def guide_view() -> dict[str, Any]:
             "截面读数看中行抽样",
             "帽内校核确认误差压在帽内",
             "边壁设定与热斑清单对照装载表",
+            "壁格听边核验四边同听一边、两档整份对调",
             "访存巡检须干净",
             "通关并表须全部过关",
         ],
